@@ -3,6 +3,8 @@
 #include <fstream>
 #include <iomanip>
 #include <string>
+#include <algorithm>
+#include <cctype>
 
 using namespace std;
 
@@ -11,6 +13,13 @@ struct Expense {
     double amount;
     string note;
 };
+
+string toLower(string s) {
+    transform(s.begin(), s.end(), s.begin(), [](unsigned char c) {
+        return static_cast<char>(tolower(c));
+    });
+    return s;
+}
 
 void saveExpenses(const vector<Expense>& expenses) {
     ofstream file("expenses.txt");
@@ -72,6 +81,64 @@ void viewExpenses(const vector<Expense>& expenses) {
     cout << "Total Spent: Rs. " << fixed << setprecision(2) << total << "\n";
 }
 
+void deleteExpense(vector<Expense>& expenses) {
+    if (expenses.empty()) {
+        cout << "No expenses to delete.\n";
+        return;
+    }
+
+    viewExpenses(expenses);
+    size_t index;
+    cout << "Enter expense number to delete (0 to cancel): ";
+    cin >> index;
+
+    if (index == 0) {
+        cout << "Delete cancelled.\n";
+        return;
+    }
+    if (index > expenses.size()) {
+        cout << "Invalid expense number.\n";
+        return;
+    }
+
+    expenses.erase(expenses.begin() + static_cast<long>(index - 1));
+    saveExpenses(expenses);
+    cout << "Expense deleted and file updated!\n";
+}
+
+void searchByCategory(const vector<Expense>& expenses) {
+    if (expenses.empty()) {
+        cout << "No expenses recorded yet.\n";
+        return;
+    }
+
+    string query;
+    cout << "Enter category to search: ";
+    cin >> query;
+    string target = toLower(query);
+
+    double subtotal = 0;
+    int count = 0;
+    cout << "\n--- Matching Expenses ---\n";
+    for (size_t i = 0; i < expenses.size(); ++i) {
+        if (toLower(expenses[i].category) == target) {
+            cout << i + 1 << ". [" << expenses[i].category << "] Rs. "
+                 << fixed << setprecision(2) << expenses[i].amount
+                 << " - " << expenses[i].note << "\n";
+            subtotal += expenses[i].amount;
+            count++;
+        }
+    }
+
+    if (count == 0) {
+        cout << "No expenses found for category '" << query << "'.\n";
+    } else {
+        cout << "-------------------------\n";
+        cout << "Subtotal (" << query << "): Rs. "
+             << fixed << setprecision(2) << subtotal << "\n";
+    }
+}
+
 int main() {
     vector<Expense> expenses;
     loadExpenses(expenses);
@@ -81,7 +148,9 @@ int main() {
         cout << "\n=== Expense Tracker ===\n";
         cout << "1. Add Expense\n";
         cout << "2. View All Expenses\n";
-        cout << "3. Exit\n";
+        cout << "3. Delete Expense\n";
+        cout << "4. Search by Category\n";
+        cout << "5. Exit\n";
         cout << "Choose an option: ";
         cin >> choice;
 
@@ -90,11 +159,15 @@ int main() {
         } else if (choice == 2) {
             viewExpenses(expenses);
         } else if (choice == 3) {
+            deleteExpense(expenses);
+        } else if (choice == 4) {
+            searchByCategory(expenses);
+        } else if (choice == 5) {
             cout << "Goodbye!\n";
         } else {
             cout << "Invalid choice. Try again.\n";
         }
-    } while (choice != 3);
+    } while (choice != 5);
 
     return 0;
 }
