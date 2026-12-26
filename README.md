@@ -17,3 +17,5 @@ g++ main.cpp -o expense_tracker
 - Delete an expense by number (syncs with `expenses.txt`)
 - Search expenses by category with case-insensitive matching and subtotal
 - Automatic saving/loading using `expenses.txt`
+## Rooms Completed
+- [Linux Fundamentals Part 1](./rooms/linux-fundamentals-part-1.md)
